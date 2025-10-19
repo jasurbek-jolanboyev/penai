@@ -1,0 +1,11 @@
+import mongoose from "mongoose";
+
+const paymentSchema = new mongoose.Schema({
+  userId: String,
+  plan: String,
+  receiptUrl: String,
+  status: { type: String, default: "pending" },
+  createdAt: { type: Date, default: Date.now },
+});
+
+export default mongoose.model("Payment", paymentSchema);

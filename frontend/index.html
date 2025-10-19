@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pen.ai — Advanced AI Assistant</title>
+
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+
+  <div id="app" class="flex h-screen">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-72 bg-white dark:bg-gray-800 p-6 hidden sm:flex flex-col shadow-xl">
+      <div class="flex items-center gap-3 mb-6">
+        <img src="https://via.placeholder.com/48" class="w-12 h-12 rounded-full" alt="logo">
+        <div>
+          <h2 class="text-2xl font-semibold">Pen.ai</h2>
+          <p class="text-xs text-gray-500 dark:text-gray-400">Advanced AI assistant</p>
+        </div>
+      </div>
+
+      <button id="new-chat-btn" class="w-full p-3 bg-indigo-600 text-white rounded-xl mb-4 btn flex items-center justify-center gap-2">
+        <i data-lucide="plus"></i> New Chat
+      </button>
+
+      <div id="conversation-history" class="flex-1 overflow-y-auto space-y-3"></div>
+
+      <div class="mt-4 border-t pt-4 space-y-2">
+        <button id="profile-btn" class="w-full text-left flex items-center gap-2 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+          <i data-lucide="user"></i> Profile
+        </button>
+        <button id="settings-btn" class="w-full text-left flex items-center gap-2 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+          <i data-lucide="settings"></i> Settings
+        </button>
+        <button id="tariffs-btn" class="w-full text-left flex items-center gap-2 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+          <i data-lucide="credit-card"></i> Tariffs
+        </button>
+        <button id="sponsors-btn" class="w-full text-left flex items-center gap-2 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+          <i data-lucide="heart"></i> Sponsors
+        </button>
+        <button id="support-btn" class="w-full text-left flex items-center gap-2 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+          <i data-lucide="help-circle"></i> Support
+        </button>
+        <button id="admin-open-btn" class="w-full text-left flex items-center gap-2 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+          <i data-lucide="layout"></i> Admin Panel
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 flex flex-col">
+      <header class="flex items-center justify-between p-4 border-b bg-white dark:bg-[#0b1220]">
+        <div class="flex items-center gap-3">
+          <button id="menu-toggle" class="sm:hidden p-2"><i data-lucide="menu"></i></button>
+          <h1 class="font-semibold text-xl">Pen.ai</h1>
+          <span class="text-sm text-gray-500 dark:text-gray-400">— professional assistant</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="theme-toggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800" title="Toggle theme"><i id="theme-icon" data-lucide="sun"></i></button>
+          <button id="login-open" class="px-3 py-1 rounded-lg bg-indigo-600 text-white">Login / Register</button>
+        </div>
+      </header>
+
+      <div id="chat-container" class="flex-1 overflow-y-auto p-6 space-y-6 bg-gray-50 dark:bg-[#06070a]">
+        <!-- Welcome -->
+        <div class="flex items-start gap-4">
+          <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center text-white shadow-md"><i data-lucide="sparkles"></i></div>
+          <div class="prose max-w-none bg-white dark:bg-gray-800 p-4 rounded-xl shadow">
+            <p>Welcome to <strong>Pen.ai</strong>. Log in to start a conversation. You can type, speak, or use the audio reply function.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Composer -->
+      <div class="p-4 border-t bg-white dark:bg-[#071021]">
+        <div class="relative max-w-3xl mx-auto">
+          <textarea id="message-input" rows="1" placeholder="Type your message..." class="w-full p-4 pr-40 rounded-xl bg-gray-100 dark:bg-gray-800 resize-none focus:outline-none"></textarea>
+
+          <button id="voice-btn" title="Voice input" class="absolute right-20 top-1/2 -translate-y-1/2 p-2 bg-green-600 text-white rounded-lg voice-btn" aria-pressed="false">
+            <i data-lucide="mic"></i>
+          </button>
+
+          <button id="send-button" title="Send" class="absolute right-4 top-1/2 -translate-y-1/2 p-2 bg-indigo-600 text-white rounded-lg">
+            <i data-lucide="send"></i>
+          </button>
+        </div>
+        <p class="text-xs text-center text-gray-500 mt-3">© 2025 Pen.ai</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Canvas Face (hidden, used for animation) -->
+  <canvas id="faceCanvas" width="160" height="160" class="fixed bottom-6 left-6 hidden"></canvas>
+
+  <!-- Modals -->
+  <!-- Login / Register -->
+  <div id="auth-modal" class="fixed inset-0 flex items-center justify-center hidden z-50 modal-backdrop">
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-2xl w-full max-w-md">
+      <h3 class="text-2xl font-semibold mb-4" id="auth-title">Login</h3>
+      <input id="login-phone" placeholder="Phone" class="w-full mb-3 p-3 rounded border dark:bg-gray-700"/>
+      <input id="login-password" type="password" placeholder="Password" class="w-full mb-3 p-3 rounded border dark:bg-gray-700"/>
+      <div class="flex gap-2">
+        <button id="login-btn" class="bg-indigo-600 text-white px-4 py-2 rounded">Login</button>
+        <button id="show-register" class="px-4 py-2 rounded border">Register</button>
+        <button id="close-auth" class="ml-auto px-3 py-2 rounded">Close</button>
+      </div>
+      <div id="register-form" class="mt-4 hidden">
+        <h4 class="font-semibold mb-2">Register</h4>
+        <input id="reg-phone" placeholder="Phone" class="w-full mb-2 p-2 rounded border dark:bg-gray-700"/>
+        <input id="reg-name" placeholder="Name" class="w-full mb-2 p-2 rounded border dark:bg-gray-700"/>
+        <input id="reg-surname" placeholder="Surname" class="w-full mb-2 p-2 rounded border dark:bg-gray-700"/>
+        <input id="reg-address" placeholder="Address" class="w-full mb-2 p-2 rounded border dark:bg-gray-700"/>
+        <input id="reg-passport" placeholder="Passport series/number" class="w-full mb-2 p-2 rounded border dark:bg-gray-700"/>
+        <input id="reg-password" type="password" placeholder="Password" class="w-full mb-2 p-2 rounded border dark:bg-gray-700"/>
+        <div class="flex gap-2">
+          <button id="register-btn" class="bg-indigo-600 text-white px-4 py-2 rounded">Register</button>
+          <button id="hide-register" class="px-4 py-2 rounded border">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profile-modal" class="fixed inset-0 flex items-center justify-center hidden z-50 modal-backdrop">
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-2xl w-full max-w-md">
+      <h3 class="text-2xl font-semibold mb-4">Profile</h3>
+      <div id="profile-info" class="space-y-2 text-gray-700 dark:text-gray-200"></div>
+      <div class="mt-4 space-y-2">
+        <button id="profile-tariffs" class="w-full bg-green-600 text-white p-2 rounded">View/Upgrade Tariff</button>
+        <button id="profile-referral" class="w-full bg-blue-600 text-white p-2 rounded">Get Referral Link</button>
+        <button id="profile-logout" class="w-full bg-red-600 text-white p-2 rounded">Log Out</button>
+        <button id="profile-close" class="w-full p-2 rounded border">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tariffs / Payment Modal -->
+  <div id="tariffs-modal" class="fixed inset-0 flex items-center justify-center hidden z-50 modal-backdrop">
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-2xl w-full max-w-lg">
+      <h3 class="text-2xl font-semibold mb-4">Choose a Tariff</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-4 border rounded">
+          <h4 class="font-semibold">Basic (Free)</h4>
+          <p class="text-sm">Limited help. 50 req/day.</p>
+          <button class="w-full mt-3 p-2 rounded select-plan" data-plan="basic">Select</button>
+        </div>
+        <div class="p-4 border rounded">
+          <h4 class="font-semibold">Premium</h4>
+          <p class="text-sm">Advanced help. 200 req/day.</p>
+          <button class="w-full mt-3 p-2 bg-blue-600 text-white rounded select-plan" data-plan="premium">Buy - Pay</button>
+        </div>
+        <div class="p-4 border rounded">
+          <h4 class="font-semibold">Business</h4>
+          <p class="text-sm">Unlimited + web search.</p>
+          <button class="w-full mt-3 p-2 bg-purple-600 text-white rounded select-plan" data-plan="business">Buy - Pay</button>
+        </div>
+      </div>
+
+      <div id="payment-section" class="mt-4 hidden">
+        <h4 class="font-semibold">Payment</h4>
+        <p class="text-sm">Make payment to card: <strong id="admin-card">1234-5678-9012-3456</strong> (Admin Name)</p>
+        <input id="payment-receipt" type="file" accept="image/*" class="w-full mt-2 p-2 border rounded"/>
+        <button id="submit-payment" class="w-full mt-3 p-2 bg-indigo-600 text-white rounded">Submit payment</button>
+      </div>
+
+      <div class="mt-4 flex gap-2">
+        <button id="tariffs-close" class="p-2 rounded border">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 hidden bg-black text-white px-4 py-2 rounded shadow"></div>
+
+  <script src="face.js"></script>
+  <script src="main.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+/* small helper file — Tailwind used for most styles */
+:root {
+  --bg: #f8fafc;
+  --card: #ffffff;
+}
+body { background: var(--bg); }
+
+/* modal backdrop */
+.modal-backdrop { background: rgba(0,0,0,0.45); }
+
+/* typing indicator */
+.typing-indicator span{height:10px;width:10px;margin:0 3px;background:#9ca3af;border-radius:50%;display:inline-block;animation:blink 1s infinite;}
+@keyframes blink{50%{opacity:.3}}
+
+/* small responsive tweaks */
+@media (max-width: 640px) {
+  #sidebar { display: none; }
+}
